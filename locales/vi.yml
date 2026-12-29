@@ -1,0 +1,93 @@
+app:
+  name: Đọc PDF
+  title: "%{name} - Đọc PDF"
+tab:
+  start: Đọc PDF
+menu:
+  file: Tệp
+  edit: Sửa
+  view: Xem
+  go: Đi tới
+  help: Trợ giúp
+  language: Ngôn ngữ
+act:
+  open: Mở…
+  new_window: Cửa sổ mới
+  save: Lưu
+  save_as: Lưu thành…
+  open_folder: Mở thư mục chứa tệp
+  copy_path: Sao chép đường dẫn
+  close_tab: Đóng tab
+  close_window: Đóng cửa sổ
+  find: Tìm
+  find_hint: Tìm trong tài liệu
+  find_next: Tìm tiếp
+  find_prev: Tìm ngược lại
+  zoom_in: Phóng to
+  zoom_out: Thu nhỏ
+  actual: Kích thước thật (100 %)
+  fit_width: Vừa chiều rộng
+  fit_page: Vừa trang
+  thumbnails: Hình thu nhỏ các trang
+  highlight: Tô sáng các trường biểu mẫu
+  fullscreen: Toàn màn hình
+  prev_page: Trang trước
+  next_page: Trang sau
+  first_page: Trang đầu
+  last_page: Trang cuối
+  go_to_page: Đi tới trang…
+  shortcuts: Phím tắt
+  about: Giới thiệu Đọc PDF
+  retry: Thử lại
+start:
+  title: Mở một tài liệu PDF
+  hint: Hoặc thả tệp PDF vào đây. Biểu mẫu điền được và lưu được.
+  recent: Gần đây
+status:
+  page: Trang
+  of: "/ %{n}"
+  saved: Đã lưu
+  path_copied: Đã sao chép đường dẫn
+  searching: Đang tìm…
+  no_match: Không có kết quả
+  match: "Kết quả %{i} / %{n}"
+  form: Biểu mẫu
+  form_modified: Biểu mẫu · chưa lưu
+form:
+  title: Tài liệu này có biểu mẫu.
+  hint: Bấm vào một trường để điền; Tab sang trường tiếp theo.
+  highlight: Tô sáng trường
+  unhighlight: Bỏ tô sáng
+pw:
+  title: Tài liệu này được bảo vệ
+  hint: Nhập mật khẩu để mở.
+  placeholder: Mật khẩu
+  wrong: Mật khẩu không đúng. Thử lại.
+  open: Mở
+confirm:
+  title: Lưu các thay đổi?
+  save_one: "Các thay đổi của “%{name}” chưa được lưu."
+  save_many: "%{n} tài liệu có thay đổi chưa được lưu."
+  dont_save: Không lưu
+keys:
+  fields: Trường biểu mẫu sau / trước
+  toggle: Đánh dấu ô, mở danh sách
+  cancel: Bỏ chữ vừa gõ trong trường
+  pages: Trang trước / sau
+  zoom: Thu phóng
+  fit: Vừa trang / kích thước thật / vừa chiều rộng
+dlg:
+  ok: OK
+  cancel: Huỷ
+  close: Đóng
+  filter_pdf: Tài liệu PDF
+  filter_all: Mọi tệp
+err:
+  not_found: "%{path} không tồn tại."
+  open_title: Không mở được tài liệu
+  save: "Không lưu được %{path}: %{err}"
+about:
+  title: Giới thiệu
+  version: "Phiên bản %{v}"
+  desc: Trình đọc PDF theo phong cách Windows 11, điền được biểu mẫu PDF.
+  license: GPL-3.0-or-later · hiển thị bằng Poppler

@@ -1,0 +1,93 @@
+app:
+  name: PDF Reader
+  title: "%{name} - PDF Reader"
+tab:
+  start: PDF Reader
+menu:
+  file: File
+  edit: Edit
+  view: View
+  go: Go
+  help: Help
+  language: Language
+act:
+  open: Open…
+  new_window: New window
+  save: Save
+  save_as: Save as…
+  open_folder: Show in folder
+  copy_path: Copy path
+  close_tab: Close tab
+  close_window: Close window
+  find: Find
+  find_hint: Find in document
+  find_next: Find next
+  find_prev: Find previous
+  zoom_in: Zoom in
+  zoom_out: Zoom out
+  actual: Actual size (100 %)
+  fit_width: Fit width
+  fit_page: Fit page
+  thumbnails: Page thumbnails
+  highlight: Highlight form fields
+  fullscreen: Full screen
+  prev_page: Previous page
+  next_page: Next page
+  first_page: First page
+  last_page: Last page
+  go_to_page: Go to page…
+  shortcuts: Keyboard shortcuts
+  about: About PDF Reader
+  retry: Try again
+start:
+  title: Open a PDF document
+  hint: Or drop a PDF file here. Forms can be filled in and saved.
+  recent: Recent
+status:
+  page: Page
+  of: "of %{n}"
+  saved: Saved
+  path_copied: Path copied
+  searching: Searching…
+  no_match: No results
+  match: "Result %{i} of %{n}"
+  form: Form
+  form_modified: Form · not saved
+form:
+  title: This document has a form.
+  hint: Click a field to fill it in; Tab goes to the next one.
+  highlight: Highlight fields
+  unhighlight: Hide highlight
+pw:
+  title: This document is protected
+  hint: Enter the password to open it.
+  placeholder: Password
+  wrong: The password is not right. Try again.
+  open: Open
+confirm:
+  title: Save your changes?
+  save_one: "The changes to “%{name}” have not been saved."
+  save_many: "%{n} documents have changes that have not been saved."
+  dont_save: Don't save
+keys:
+  fields: Next / previous form field
+  toggle: Check a box, open a list
+  cancel: Undo the typing in a field
+  pages: Previous / next page
+  zoom: Zoom
+  fit: Fit page / actual size / fit width
+dlg:
+  ok: OK
+  cancel: Cancel
+  close: Close
+  filter_pdf: PDF documents
+  filter_all: All files
+err:
+  not_found: "%{path} does not exist."
+  open_title: The document could not be opened
+  save: "Could not save %{path}: %{err}"
+about:
+  title: About
+  version: "Version %{v}"
+  desc: A PDF reader in the style of Windows 11, which fills in PDF forms.
+  license: GPL-3.0-or-later · rendering by Poppler

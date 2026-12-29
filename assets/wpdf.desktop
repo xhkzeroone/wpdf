@@ -1,0 +1,22 @@
+[Desktop Entry]
+Type=Application
+Name=PDF Reader
+Name[vi]=Đọc PDF
+GenericName=PDF Reader
+GenericName[vi]=Trình đọc PDF
+Comment=Read PDF documents and fill in PDF forms
+Comment[vi]=Đọc tài liệu PDF và điền biểu mẫu PDF
+Exec=wpdf %F
+Icon=wpdf
+Terminal=false
+StartupNotify=true
+StartupWMClass=wpdf
+Categories=Office;Viewer;
+Keywords=pdf;document;form;reader;viewer;biểu mẫu;tài liệu;
+MimeType=application/pdf;application/x-pdf;
+Actions=new-window;
+
+[Desktop Action new-window]
+Name=New window
+Name[vi]=Cửa sổ mới
+Exec=wpdf --new-window

@@ -1,0 +1,23 @@
+[package]
+name = "wpdf"
+version = "0.1.0"
+edition = "2024"
+description = "Windows 11 style PDF reader for Linux (egui + poppler), fills in PDF forms"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/xhkzeroone/wpdf"
+
+[[bin]]
+name = "wpdf"
+path = "src/main.rs"
+
+[dependencies]
+w11ui = { path = "w11ui" }
+eframe = "0.38.1"
+egui = "0.38.1"
+rust-i18n = "3"
+libc = "0.2"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1"
+poppler-rs = { version = "0.26", features = ["v24_12"] }
+cairo-rs = { version = "0.22", features = ["png"] }
+glib = "0.22"
