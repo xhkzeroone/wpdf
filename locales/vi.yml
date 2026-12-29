@@ -22,6 +22,7 @@ act:
   close_tab: Đóng tab
   close_window: Đóng cửa sổ
   find: Tìm
+  find_none: Không thấy
   find_hint: Tìm trong tài liệu
   find_next: Tìm tiếp
   find_prev: Tìm ngược lại

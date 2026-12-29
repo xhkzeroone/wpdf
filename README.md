@@ -10,7 +10,7 @@ in the title bar, like the other w11ui apps. **PDF forms can be filled in and sa
 
 | Find in the document | Page thumbnails |
 | --- | --- |
-| ![Two results, the current one framed](docs/screenshots/search.png) | ![Thumbnails on the left](docs/screenshots/thumbnails.png) |
+| ![Find: results highlighted, the current one framed](docs/screenshots/search.png) | ![Thumbnails on the left](docs/screenshots/thumbnails.png) |
 | **Unsaved changes are asked about** | |
 | ![Save your changes?](docs/screenshots/save-changes.png) | |
 

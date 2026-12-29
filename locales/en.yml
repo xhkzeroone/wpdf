@@ -22,6 +22,7 @@ act:
   close_tab: Close tab
   close_window: Close window
   find: Find
+  find_none: No results
   find_hint: Find in document
   find_next: Find next
   find_prev: Find previous

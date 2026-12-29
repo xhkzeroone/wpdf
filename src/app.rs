@@ -172,9 +172,12 @@ pub struct App {
     last_title: String,
     fullscreen: bool,
     view_rect: Rect,
+    /// The pages, under the form InfoBar: where the FindBox floats.
+    pages_rect: Rect,
+    /// Keep the cursor in the FindBox (after Enter).
+    find_focus: bool,
     focus_search: bool,
     /// The search button: the flyout opens under it.
-    search_anchor: Rect,
     /// Text of the page box of the status bar while it is being typed in.
     page_box: Option<String>,
     focus_page_box: bool,
@@ -258,8 +261,9 @@ impl App {
             last_title: String::new(),
             fullscreen: false,
             view_rect: Rect::NOTHING,
+            pages_rect: Rect::NOTHING,
+            find_focus: false,
             focus_search: false,
-            search_anchor: Rect::NOTHING,
             page_box: None,
             focus_page_box: false,
             last_check: Instant::now(),
@@ -868,7 +872,11 @@ impl App {
             if i == self.active {
                 s.active = s.tabs.len();
             }
-            s.tabs.push(crate::settings::SessionTab { path: path.clone(), page, zoom });
+            s.tabs.push(crate::settings::SessionTab {
+                path: path.clone(),
+                page,
+                zoom,
+            });
         }
         s.save();
     }
@@ -1080,7 +1088,6 @@ impl App {
         }
         let search_open = &mut self.tabs[self.active].search_open;
         let focus_next = &mut self.focus_search;
-        let anchor = &mut self.search_anchor;
         // Toolbar: 36 high, 12 at both ends (no sidebar); the commands on the right are laid
         // out first, the menu bar gets what is left
         egui::Panel::top("toolbar")
@@ -1115,10 +1122,14 @@ impl App {
                             ) {
                                 out.push(Action::ToggleThumbnails);
                             }
-                            // Find opens its flyout under the button
+                            // Find opens the FindBox at the top right of the pages
                             let tip = format!("{} (Ctrl+F)", tr!("act.find"));
-                            let r = draw::button(ui, PIcon::W(Icon::Search), &tip, *search_open && st.has_doc);
-                            *anchor = r.rect;
+                            let r = draw::button(
+                                ui,
+                                PIcon::W(Icon::Search),
+                                &tip,
+                                *search_open && st.has_doc,
+                            );
                             if r.clicked() {
                                 *search_open = !*search_open;
                                 *focus_next = *search_open;
@@ -1317,6 +1328,7 @@ impl App {
         let ctx = ui.ctx().clone();
         let t = &mut self.tabs[a];
         let mut retry: Option<Option<String>> = None;
+        let mut pages = Rect::NOTHING;
         match &mut t.state {
             State::Start => {
                 let recent = self.settings.recent.clone();
@@ -1352,9 +1364,11 @@ impl App {
                 if v.form_bar && v.has_fields() && !fullscreen {
                     form_bar(ui, v, highlight, out);
                 }
+                pages = ui.available_rect_before_wrap();
                 v.ui(ui, doc, highlight);
             }
         }
+        self.pages_rect = pages;
         if let Some(pw) = retry {
             let t = &mut self.tabs[a];
             if let Some(p) = t.path.clone() {
@@ -1375,8 +1389,13 @@ impl App {
         }
         let resting = self.pointer_moved.elapsed() > Duration::from_secs(2);
         let rect = self.view_rect;
-        let r = Rect::from_min_size(pos2(rect.max.x - 52.0, rect.min.y + tk::SPACE_12), vec2(40.0, 36.0));
-        let over = ctx.input(|i| i.pointer.hover_pos()).is_some_and(|p| r.contains(p));
+        let r = Rect::from_min_size(
+            pos2(rect.max.x - 52.0, rect.min.y + tk::SPACE_12),
+            vec2(40.0, 36.0),
+        );
+        let over = ctx
+            .input(|i| i.pointer.hover_pos())
+            .is_some_and(|p| r.contains(p));
         if resting && !over {
             return;
         }
@@ -1385,7 +1404,8 @@ impl App {
             .order(egui::Order::Foreground)
             .fixed_pos(r.min)
             .show(&ctx, |ui| {
-                ui.painter().rect_filled(r, tk::RADIUS_MD, Color32::from_black_alpha(150));
+                ui.painter()
+                    .rect_filled(r, tk::RADIUS_MD, Color32::from_black_alpha(150));
                 ui.visuals_mut().override_text_color = Some(Color32::WHITE);
                 ui.add_space(3.0);
                 ui.horizontal(|ui| {
@@ -1407,7 +1427,6 @@ impl App {
             return;
         }
         let focus = std::mem::take(&mut self.focus_search);
-        let anchor = self.search_anchor;
         let t = &mut self.tabs[self.active];
         let (Some(doc), State::Ready(v)) = (&t.doc, &mut t.state) else {
             t.search_open = false;
@@ -1415,50 +1434,49 @@ impl App {
         };
         // Esc closes it wherever the keyboard is (the box handles its own Esc)
         let mut close = ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape));
-        egui::Area::new(Id::unique("search_flyout"))
-            .order(egui::Order::Foreground)
-            .pivot(egui::Align2::RIGHT_TOP)
-            .fixed_pos(pos2(anchor.max.x, anchor.max.y + tk::SPACE_4))
-            .show(ctx, |ui| {
-                egui::Frame::popup(ui.style())
-                    .inner_margin(egui::Margin::same(tk::INSET_FLYOUT))
-                    .show(ui, |ui| {
-                        ui.horizontal(|ui| {
-                            ui.spacing_mut().item_spacing.x = tk::SPACE_4;
-                            close |= search_box(ui, v, doc, focus);
-                            let s = &v.search;
-                            let count = if s.busy {
-                                "…".to_string()
-                            } else if s.done.is_empty() {
-                                String::new()
-                            } else {
-                                format!("{}/{}", s.current.map_or(0, |i| i + 1), s.hits.len())
-                            };
-                            let c = tk::colors(ui.visuals());
-                            let (r, _) = ui.allocate_exact_size(vec2(44.0, tk::CONTROL_H), Sense::hover());
-                            ui.painter().text(
-                                r.center(),
-                                egui::Align2::CENTER_CENTER,
-                                count,
-                                egui::FontId::proportional(tk::TEXT_SMALL),
-                                c.text_secondary,
-                            );
-                            ui.spacing_mut().item_spacing.x = tk::SPACE_2;
-                            let tip = format!("{} (Shift+Enter, Shift+F3)", tr!("act.find_prev"));
-                            if draw::status_button(ui, PIcon::ChevronUp, &tip, false).clicked() {
-                                v.find_step(doc, true);
-                            }
-                            let tip = format!("{} (Enter, F3)", tr!("act.find_next"));
-                            if draw::status_button(ui, PIcon::ChevronDown, &tip, false).clicked() {
-                                v.find_step(doc, false);
-                            }
-                            let tip = format!("{} (Esc)", tr!("dlg.close"));
-                            if draw::status_button(ui, PIcon::W(Icon::Close), &tip, false).clicked() {
-                                close = true;
-                            }
-                        });
-                    });
-            });
+        // w11ui's FindBox at the top right of the pages (under the form InfoBar)
+        let area = if self.pages_rect.is_positive() {
+            self.pages_rect
+        } else {
+            self.view_rect
+        };
+        let s = &v.search;
+        let none = !s.busy && !s.done.is_empty() && s.hits.is_empty() && s.done == s.query;
+        let count = if s.busy {
+            "…".to_string()
+        } else if s.done.is_empty() || s.hits.is_empty() {
+            String::new()
+        } else {
+            format!("{}/{}", s.current.map_or(0, |i| i + 1), s.hits.len())
+        };
+        let mut focus_box = std::mem::take(&mut self.find_focus) || focus;
+        let mut b =
+            w11ui::findbox::FindBox::new(Id::unique("search"), &mut v.search.query, &mut focus_box)
+                .hint(tr!("act.find_hint"))
+                .count(count, false);
+        if none {
+            b = b.message(tr!("act.find_none"), true);
+        }
+        let r = b.show(ctx, area);
+        if focus {
+            // Ctrl+F again: the whole query is selected, to type a new one
+            let id = Id::unique("search").with("query");
+            if let Some(mut st) = egui::TextEdit::load_state(ctx, id) {
+                st.cursor.set_char_range(Some(egui::text::CCursorRange::two(
+                    egui::text::CCursor::new(0),
+                    egui::text::CCursor::new(v.search.query.chars().count()),
+                )));
+                st.store(ctx, id);
+            }
+        }
+        if r.next || r.prev {
+            v.find_step(doc, r.prev);
+        }
+        if r.changed && v.search.query.trim().is_empty() {
+            v.find(doc);
+        }
+        close |= r.close;
+        self.find_focus = focus_box;
         if close {
             v.search.query.clear();
             v.find(doc);
@@ -1694,53 +1712,6 @@ impl App {
 
 // ---------------------------------------------------------------------------------------------
 // Pieces
-
-/// SearchBox of the Find flyout: 240 wide, the search icon 14 at 8 from the left, the text
-/// from 28. Enter: next hit, Shift+Enter: the one before. `true` on Esc.
-fn search_box(ui: &mut Ui, v: &mut View, doc: &DocHandle, focus: bool) -> bool {
-    let id = Id::unique("search");
-    let mut close = false;
-    let o = egui::TextEdit::singleline(&mut v.search.query)
-        .id(id)
-        .hint_text(tr!("act.find_hint"))
-        .desired_width(240.0)
-        .min_size(vec2(240.0, tk::CONTROL_H))
-        .margin(egui::Margin { left: 28, right: 8, top: 0, bottom: 0 })
-        .align(egui::Align2::LEFT_CENTER)
-        .show(ui);
-    textinput::field(ui, &o, &v.search.query);
-    let field = o.response.rect;
-    let r = Rect::from_min_size(
-        pos2(field.min.x + 8.0, field.center().y - 7.0),
-        vec2(tk::ICON_SM, tk::ICON_SM),
-    );
-    w11ui::icons::paint(ui.painter(), r, Icon::Search, tk::colors(ui.visuals()).text_secondary);
-    if focus {
-        o.response.request_focus();
-        let mut st = o.state.clone();
-        st.cursor.set_char_range(Some(egui::text::CCursorRange::two(
-            egui::text::CCursor::new(0),
-            egui::text::CCursor::new(v.search.query.chars().count()),
-        )));
-        st.store(ui.ctx(), id);
-    }
-    if o.response.lost_focus() {
-        let (enter, shift, esc) = ui.input(|i| {
-            (i.key_pressed(Key::Enter), i.modifiers.shift, i.key_pressed(Key::Escape))
-        });
-        if esc {
-            close = true;
-        } else if enter {
-            v.find_step(doc, shift);
-            // stays in the box for the next Enter
-            o.response.request_focus();
-        }
-    }
-    if o.response.changed() && v.search.query.trim().is_empty() {
-        v.find(doc);
-    }
-    close
-}
 
 /// InfoBar over the pages when the document is a form: what can be done, Highlight, ×.
 fn form_bar(ui: &mut Ui, v: &mut View, highlight: bool, out: &mut Vec<Action>) {
