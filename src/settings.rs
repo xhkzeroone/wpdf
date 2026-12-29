@@ -1,4 +1,5 @@
 //! User preferences, shared by all windows (`~/.config/wpdf/settings.json`).
+//! `thumbnails` and `highlight_fields` are what a new tab starts with: each tab keeps its own.
 
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};

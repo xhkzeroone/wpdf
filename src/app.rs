@@ -60,6 +60,12 @@ struct Tab {
     saving: Option<AfterSave>,
     /// Page and zoom to show once the document is open (a restored session, a reload).
     restore: Option<(usize, Zoom)>,
+    /// The page thumbnails on the left, for this tab only.
+    thumbnails: bool,
+    /// Form fields drawn with a tint, for this tab only.
+    highlight: bool,
+    /// The Find flyout is open in this tab (it stays open while other tabs are shown).
+    search_open: bool,
 }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -75,7 +81,9 @@ fn mtime(p: &Path) -> Option<SystemTime> {
 }
 
 impl Tab {
+    /// A new tab starts with the panels as they were last set (in any tab).
     fn start() -> Tab {
+        let s = crate::settings::Settings::load();
         Tab {
             id: new_id(),
             path: None,
@@ -85,6 +93,9 @@ impl Tab {
             mtime: None,
             saving: None,
             restore: None,
+            thumbnails: s.thumbnails,
+            highlight: s.highlight_fields,
+            search_open: false,
         }
     }
 
@@ -162,8 +173,6 @@ pub struct App {
     fullscreen: bool,
     view_rect: Rect,
     focus_search: bool,
-    /// The search box is shown (by its button or Ctrl+F) instead of the search button.
-    search_open: bool,
     /// The search button: the flyout opens under it.
     search_anchor: Rect,
     /// Text of the page box of the status bar while it is being typed in.
@@ -250,7 +259,6 @@ impl App {
             fullscreen: false,
             view_rect: Rect::NOTHING,
             focus_search: false,
-            search_open: false,
             search_anchor: Rect::NOTHING,
             page_box: None,
             focus_page_box: false,
@@ -651,8 +659,8 @@ impl App {
             has_doc: v.is_some(),
             modified: v.is_some_and(|v| v.modified),
             has_fields: v.is_some_and(View::has_fields),
-            thumbnails: self.settings.thumbnails,
-            highlight: self.settings.highlight_fields,
+            thumbnails: self.tab().thumbnails,
+            highlight: self.tab().highlight,
             fullscreen: self.fullscreen,
             lang: w11ui::i18n::current(),
         }
@@ -778,10 +786,19 @@ impl App {
                     v.zoom_to(z);
                 }
             }
-            ToggleThumbnails => self.settings.update(|s| s.thumbnails = !s.thumbnails),
-            ToggleHighlight => self
-                .settings
-                .update(|s| s.highlight_fields = !s.highlight_fields),
+            // this tab only; the choice is kept for the tabs opened next
+            ToggleThumbnails => {
+                let t = &mut self.tabs[self.active];
+                t.thumbnails = !t.thumbnails;
+                let on = t.thumbnails;
+                self.settings.update(|s| s.thumbnails = on);
+            }
+            ToggleHighlight => {
+                let t = &mut self.tabs[self.active];
+                t.highlight = !t.highlight;
+                let on = t.highlight;
+                self.settings.update(|s| s.highlight_fields = on);
+            }
             Fullscreen => {
                 let on = !self.fullscreen;
                 self.set_fullscreen(ctx, on);
@@ -935,7 +952,7 @@ impl eframe::App for App {
             self.tool_bar(ui, &menus, &mut out);
             if ready {
                 self.status_bar(ui, &mut out);
-                if self.settings.thumbnails {
+                if self.tab().thumbnails {
                     self.thumbnails(ui);
                 }
             }
@@ -1059,9 +1076,9 @@ impl App {
         let global = self.menu.as_ref().is_some_and(|m| m.is_shown());
         let st = self.menu_state();
         if self.focus_search {
-            self.search_open = true;
+            self.tabs[self.active].search_open = true;
         }
-        let search_open = &mut self.search_open;
+        let search_open = &mut self.tabs[self.active].search_open;
         let focus_next = &mut self.focus_search;
         let anchor = &mut self.search_anchor;
         // Toolbar: 36 high, 12 at both ends (no sidebar); the commands on the right are laid
@@ -1294,7 +1311,7 @@ impl App {
     // Content
 
     fn content(&mut self, ui: &mut Ui, out: &mut Vec<Action>) {
-        let highlight = self.settings.highlight_fields;
+        let highlight = self.tab().highlight;
         let fullscreen = self.fullscreen;
         let a = self.active;
         let ctx = ui.ctx().clone();
@@ -1382,21 +1399,23 @@ impl App {
     }
 
     /// Find: a flyout under the search button with the search box, the count, previous / next
-    /// and close. Esc, the × or a click outside close it (and clear the highlights).
+    /// and close. Each tab keeps its own: it stays open, with its text, while other tabs are
+    /// shown. Esc, the × or the search button close it (and clear the highlights); a click on
+    /// the page does not, so the results can be looked at.
     fn search_flyout(&mut self, ctx: &egui::Context) {
-        if !self.search_open {
+        if !self.tabs[self.active].search_open {
             return;
         }
         let focus = std::mem::take(&mut self.focus_search);
         let anchor = self.search_anchor;
         let t = &mut self.tabs[self.active];
         let (Some(doc), State::Ready(v)) = (&t.doc, &mut t.state) else {
-            self.search_open = false;
+            t.search_open = false;
             return;
         };
         // Esc closes it wherever the keyboard is (the box handles its own Esc)
         let mut close = ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape));
-        let area = egui::Area::new(Id::unique("search_flyout"))
+        egui::Area::new(Id::unique("search_flyout"))
             .order(egui::Order::Foreground)
             .pivot(egui::Align2::RIGHT_TOP)
             .fixed_pos(pos2(anchor.max.x, anchor.max.y + tk::SPACE_4))
@@ -1440,16 +1459,10 @@ impl App {
                         });
                     });
             });
-        // light dismiss, but not the click that opened it
-        if !focus && area.response.clicked_elsewhere() && !ctx.input(|i| {
-            i.pointer.interact_pos().is_some_and(|p| anchor.contains(p))
-        }) {
-            close = true;
-        }
         if close {
             v.search.query.clear();
             v.find(doc);
-            self.search_open = false;
+            t.search_open = false;
         }
     }
 
