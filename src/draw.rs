@@ -14,6 +14,8 @@ pub enum PIcon {
     FitPage,
     Actual,
     Fullscreen,
+    /// Corners pointing in: leave full screen.
+    ExitFullscreen,
     /// Page up / down.
     ChevronUp,
     ChevronDown,
@@ -144,8 +146,8 @@ fn paint_two(p: &egui::Painter, r: Rect, icon: PIcon, c: Color32, b: Color32) {
                 b,
             );
         }
-        PIcon::Fullscreen => {
-            let out = true;
+        PIcon::Fullscreen | PIcon::ExitFullscreen => {
+            let out = icon == PIcon::Fullscreen;
             for (x, y, dx, dy) in [
                 (0.08, 0.08, 1.0, 1.0),
                 (0.92, 0.08, -1.0, 1.0),

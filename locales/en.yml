@@ -31,6 +31,7 @@ act:
   thumbnails: Page thumbnails
   highlight: Highlight form fields
   fullscreen: Full screen
+  exit_fullscreen: Exit full screen
   prev_page: Previous page
   next_page: Next page
   first_page: First page

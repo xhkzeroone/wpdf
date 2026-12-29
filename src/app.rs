@@ -166,6 +166,8 @@ pub struct App {
     page_box: Option<String>,
     focus_page_box: bool,
     last_check: Instant,
+    /// Last pointer movement (the button that leaves full screen hides when it rests).
+    pointer_moved: Instant,
 }
 
 fn spawn_self(args: &[&std::ffi::OsStr]) -> std::io::Result<()> {
@@ -247,6 +249,7 @@ impl App {
             page_box: None,
             focus_page_box: false,
             last_check: Instant::now(),
+            pointer_moved: Instant::now(),
         };
         for f in files {
             app.open_path(ctx, &f);
@@ -940,6 +943,7 @@ impl eframe::App for App {
             .frame(egui::Frame::new().fill(if ready { bg } else { ui.visuals().panel_fill }))
             .show(ui, |ui| self.content(ui, &mut out));
         self.view_rect = r.response.rect;
+        self.exit_fullscreen_button(ui, &mut out);
         self.toast_ui(&ctx);
         self.dialogs(&ctx);
         self.pending.extend(out);
@@ -1272,6 +1276,7 @@ impl App {
 
     fn content(&mut self, ui: &mut Ui, out: &mut Vec<Action>) {
         let highlight = self.settings.highlight_fields;
+        let fullscreen = self.fullscreen;
         let a = self.active;
         let ctx = ui.ctx().clone();
         let t = &mut self.tabs[a];
@@ -1307,7 +1312,8 @@ impl App {
             }
             State::Ready(v) => {
                 let Some(doc) = &t.doc else { return };
-                if v.form_bar && v.has_fields() {
+                // full screen is for reading: no bar over the pages
+                if v.form_bar && v.has_fields() && !fullscreen {
                     form_bar(ui, v, highlight, out);
                 }
                 v.ui(ui, doc, highlight);
@@ -1319,6 +1325,41 @@ impl App {
                 t.load(&ctx, p, pw);
             }
         }
+    }
+
+    /// Full screen: a button to leave it, in the top right corner while the pointer moves
+    /// (as the Photos app).
+    fn exit_fullscreen_button(&mut self, ui: &mut Ui, out: &mut Vec<Action>) {
+        let ctx = ui.ctx().clone();
+        if ctx.input(|i| i.pointer.delta() != egui::Vec2::ZERO) {
+            self.pointer_moved = Instant::now();
+        }
+        if !self.fullscreen {
+            return;
+        }
+        let resting = self.pointer_moved.elapsed() > Duration::from_secs(2);
+        let rect = self.view_rect;
+        let r = Rect::from_min_size(pos2(rect.max.x - 52.0, rect.min.y + tk::SPACE_12), vec2(40.0, 36.0));
+        let over = ctx.input(|i| i.pointer.hover_pos()).is_some_and(|p| r.contains(p));
+        if resting && !over {
+            return;
+        }
+        ctx.request_repaint_after(Duration::from_millis(2100));
+        egui::Area::new(Id::unique("exit_fullscreen"))
+            .order(egui::Order::Foreground)
+            .fixed_pos(r.min)
+            .show(&ctx, |ui| {
+                ui.painter().rect_filled(r, tk::RADIUS_MD, Color32::from_black_alpha(150));
+                ui.visuals_mut().override_text_color = Some(Color32::WHITE);
+                ui.add_space(3.0);
+                ui.horizontal(|ui| {
+                    ui.add_space(4.0);
+                    let tip = format!("{} (F11, Esc)", tr!("act.exit_fullscreen"));
+                    if draw::button(ui, PIcon::ExitFullscreen, &tip, false).clicked() {
+                        out.push(Action::Fullscreen);
+                    }
+                });
+            });
     }
 
     fn toast_ui(&mut self, ctx: &egui::Context) {

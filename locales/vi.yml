@@ -31,6 +31,7 @@ act:
   thumbnails: Hình thu nhỏ các trang
   highlight: Tô sáng các trường biểu mẫu
   fullscreen: Toàn màn hình
+  exit_fullscreen: Thoát toàn màn hình
   prev_page: Trang trước
   next_page: Trang sau
   first_page: Trang đầu
