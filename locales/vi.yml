@@ -15,6 +15,8 @@ act:
   new_window: Cửa sổ mới
   save: Lưu
   save_as: Lưu thành…
+  save_tip: Lưu biểu mẫu đã điền vào tệp này
+  save_nothing: Chưa có thay đổi nào để lưu
   open_folder: Mở thư mục chứa tệp
   copy_path: Sao chép đường dẫn
   close_tab: Đóng tab

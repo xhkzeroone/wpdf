@@ -15,6 +15,8 @@ act:
   new_window: New window
   save: Save
   save_as: Save as…
+  save_tip: Save the filled-in form into this file
+  save_nothing: No changes to save
   open_folder: Show in folder
   copy_path: Copy path
   close_tab: Close tab

@@ -1,6 +1,6 @@
 //! Debug builds only: input events from `WPDF_SCRIPT`, to try the window without a person
 //! (e.g. in a virtual compositor). Steps split by `;`:
-//! `wait N` (frames), `move X Y`, `click X Y`, `ctrlclick X Y`, `type TEXT`, `key NAME` (`Tab`, `Shift+Tab`,
+//! `wait N` (frames), `move X Y`, `click X Y`, `ctrlclick X Y`, `scroll DY`, `type TEXT`, `key NAME` (`Tab`, `Shift+Tab`,
 //! `Enter`, `Escape`, `Space`, `Ctrl+F`, …).
 
 use std::collections::VecDeque;
@@ -93,6 +93,13 @@ pub fn feed(ctx: &egui::Context, raw: &mut egui::RawInput) {
                 *wait = 2;
             }
         }
+        "scroll" => raw.events.push(Event::MouseWheel {
+            unit: egui::MouseWheelUnit::Point,
+            delta: egui::vec2(0.0, -nums[0]),
+            phase: egui::TouchPhase::Move,
+            modifiers: Modifiers::NONE,
+            source: egui::MouseWheelSource::Wheel,
+        }),
         _ => eprintln!("script: {step}?"),
     }
 }

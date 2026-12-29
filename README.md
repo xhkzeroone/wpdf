@@ -50,7 +50,7 @@ changes; closing the tab or the window asks to save them first.
 
 - Continuous pages, opened with the first page whole in the window; fit width (Ctrl+2), fit page (Ctrl+0), 100 % (Ctrl+1), Ctrl+wheel or a pinch
   zooms around the pointer; only the pages in view are rendered, at the screen's resolution.
-- Find (Ctrl+F, F3 / Shift+F3) with every result highlighted; page thumbnails (F4); go to page
+- Find (the search button or Ctrl+F opens its flyout; Enter / F3 / Shift+F3; Esc closes it) with every result highlighted; page thumbnails (F4); go to page
   (Ctrl+G or the page box of the status bar); full screen (F11).
 - Password-protected documents ask for the password.
 - A document changed by another program opens again (unless it has changes of its own).

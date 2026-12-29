@@ -341,6 +341,35 @@ pub fn status_button(ui: &mut Ui, icon: PIcon, tip: &str, active: bool) -> Respo
     resp.on_hover_text(tip)
 }
 
+/// Text button of the toolbar (as `w11ui::icons::text_button`): icon 16 and its name, 30 high,
+/// Subtle ground, radius 6.
+pub fn text_button(ui: &mut Ui, icon: PIcon, text: &str) -> Response {
+    let font = egui::TextStyle::Button.resolve(ui.style());
+    let galley = ui.painter().layout_no_wrap(text.to_string(), font, ui.visuals().text_color());
+    let w = tk::SPACE_8 + tk::ICON_MD + tk::SPACE_8 + galley.size().x + tk::SPACE_8 + 2.0;
+    let (rect, resp) = ui.allocate_exact_size(vec2(w, tk::CONTROL_H), Sense::click());
+    if ui.is_rect_visible(rect) {
+        if let Some(f) = w11ui::icons::subtle_fill(ui, &resp, false) {
+            ui.painter().rect_filled(rect, tk::RADIUS_MD, f);
+        }
+        if resp.has_focus() {
+            tk::paint_focus(ui, rect, tk::RADIUS_MD);
+        }
+        let ir = Rect::from_center_size(
+            egui::pos2(rect.min.x + tk::SPACE_8 + tk::ICON_MD / 2.0, rect.center().y),
+            vec2(tk::ICON_MD, tk::ICON_MD),
+        );
+        icon_in(ui, ir, icon);
+        let col = if ui.is_enabled() { ui.visuals().text_color() } else { tk::colors(ui.visuals()).text_disabled };
+        ui.painter().galley(
+            egui::pos2(ir.max.x + tk::SPACE_8, rect.center().y - galley.size().y / 2.0),
+            galley,
+            col,
+        );
+    }
+    resp
+}
+
 /// Between two groups of buttons: 4, a 1 × 16 line, 4.
 pub fn separator(ui: &mut Ui) {
     ui.add_space(tk::SPACE_4);
