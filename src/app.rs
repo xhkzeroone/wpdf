@@ -58,6 +58,8 @@ struct Tab {
     mtime: Option<SystemTime>,
     /// Saving: what to do when it is done.
     saving: Option<AfterSave>,
+    /// Page and zoom to show once the document is open (a restored session, a reload).
+    restore: Option<(usize, Zoom)>,
 }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -82,6 +84,7 @@ impl Tab {
             password: None,
             mtime: None,
             saving: None,
+            restore: None,
         }
     }
 
@@ -202,7 +205,12 @@ fn is_pdf(p: &Path) -> bool {
 }
 
 impl App {
-    pub fn new(cc: &eframe::CreationContext<'_>, settings: Settings, files: Vec<PathBuf>) -> Self {
+    pub fn new(
+        cc: &eframe::CreationContext<'_>,
+        settings: Settings,
+        files: Vec<PathBuf>,
+        session: Option<crate::settings::Session>,
+    ) -> Self {
         let ctx = &cc.egui_ctx;
         w11ui::style::install(ctx, &w11ui::style::Options::default());
         // Ctrl+= / Ctrl+- / Ctrl+0 zoom the pages, not the whole window
@@ -242,6 +250,22 @@ impl App {
         };
         for f in files {
             app.open_path(ctx, &f);
+        }
+        if let Some(s) = session {
+            let tabs: Vec<Tab> = s
+                .tabs
+                .into_iter()
+                .filter(|t| t.path.is_file())
+                .map(|t| {
+                    let mut tab = Tab::with(ctx, t.path);
+                    tab.restore = Some((t.page, t.zoom));
+                    tab
+                })
+                .collect();
+            if !tabs.is_empty() {
+                app.active = s.active.min(tabs.len() - 1);
+                app.tabs = tabs;
+            }
         }
         app
     }
@@ -409,7 +433,12 @@ impl App {
             for m in msgs {
                 match m {
                     Msg::Opened(Ok(info)) => {
-                        t.state = State::Ready(Box::new(View::new(info)));
+                        let mut v = View::new(info);
+                        if let Some((page, zoom)) = t.restore.take() {
+                            v.zoom = zoom;
+                            v.go_to(page);
+                        }
+                        t.state = State::Ready(Box::new(v));
                         if let Some(p) = &t.path {
                             recent.push(p.clone());
                         }
@@ -488,7 +517,10 @@ impl App {
             let m = mtime(&p);
             if m.is_some() && m != t.mtime {
                 let pw = t.password.clone();
+                // the same place in the new version
+                let place = t.view().map(|v| (v.current, v.zoom));
                 t.load(ctx, p, pw);
+                t.restore = place;
             }
         }
     }
@@ -780,16 +812,39 @@ impl App {
 
     /// The window is asked to close: first the documents with changes.
     fn on_close_request(&mut self, ctx: &egui::Context) {
-        if !ctx.input(|i| i.viewport().close_requested()) || self.may_close {
+        if !ctx.input(|i| i.viewport().close_requested()) {
             return;
         }
-        let busy = self.tabs.iter().any(|t| t.saving.is_some());
-        if self.tabs.iter().any(Tab::modified) || busy {
-            ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
-            if !busy {
-                self.confirm = Some(Confirm::Window);
+        if !self.may_close {
+            let busy = self.tabs.iter().any(|t| t.saving.is_some());
+            if self.tabs.iter().any(Tab::modified) || busy {
+                ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+                if !busy {
+                    self.confirm = Some(Confirm::Window);
+                }
+                return;
             }
         }
+        self.save_session();
+    }
+
+    /// The window closes: its documents, the page and zoom of each, for the next `wpdf`.
+    fn save_session(&self) {
+        let mut s = crate::settings::Session::default();
+        for (i, t) in self.tabs.iter().enumerate() {
+            let Some(path) = &t.path else { continue };
+            // a document still opening keeps the place it was to open at
+            let (page, zoom) = match (t.view(), t.restore) {
+                (Some(v), _) => (v.current, v.zoom),
+                (None, Some(r)) => r,
+                (None, None) => (0, Zoom::FitPage),
+            };
+            if i == self.active {
+                s.active = s.tabs.len();
+            }
+            s.tabs.push(crate::settings::SessionTab { path: path.clone(), page, zoom });
+        }
+        s.save();
     }
 }
 

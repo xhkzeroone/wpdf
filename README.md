@@ -25,7 +25,9 @@ Needs `poppler-glib` (≥ 24.12) and `cairo` with their development files (Arch:
 Debian/Ubuntu: `libpoppler-glib-dev libcairo2-dev`).
 
 Command line: `wpdf [FILE.pdf…]`. When a window is already open, the documents open in it as new
-tabs (in the window used last). `wpdf` without arguments, or `wpdf --new-window`, opens a new window.
+tabs (in the window used last). `wpdf --new-window` opens a new window. `wpdf` without arguments,
+when no window is open, opens again the documents of the window closed last, each at its page and
+zoom (`~/.config/wpdf/session.json`); with a window open, it opens a new one.
 
 ## Forms
 
@@ -46,7 +48,7 @@ changes; closing the tab or the window asks to save them first.
 
 ## Other features
 
-- Continuous pages; fit width (Ctrl+2), fit page (Ctrl+0), 100 % (Ctrl+1), Ctrl+wheel or a pinch
+- Continuous pages, opened with the first page whole in the window; fit width (Ctrl+2), fit page (Ctrl+0), 100 % (Ctrl+1), Ctrl+wheel or a pinch
   zooms around the pointer; only the pages in view are rendered, at the screen's resolution.
 - Find (Ctrl+F, F3 / Shift+F3) with every result highlighted; page thumbnails (F4); go to page
   (Ctrl+G or the page box of the status bar); full screen (F11).

@@ -73,6 +73,56 @@ impl Settings {
     }
 }
 
+/// The documents of the window closed last, opened again by `wpdf` without files
+/// (`~/.config/wpdf/session.json`).
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
+#[serde(default)]
+pub struct Session {
+    pub tabs: Vec<SessionTab>,
+    pub active: usize,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct SessionTab {
+    pub path: PathBuf,
+    /// Page in view (from 0).
+    pub page: usize,
+    pub zoom: crate::view::Zoom,
+}
+
+fn session_path() -> PathBuf {
+    w11ui::xdg::config_home().join(crate::APP_ID).join("session.json")
+}
+
+impl Session {
+    pub fn load() -> Self {
+        std::fs::read(session_path())
+            .ok()
+            .and_then(|b| serde_json::from_slice(&b).ok())
+            .unwrap_or_default()
+    }
+
+    pub fn save(&self) {
+        let p = session_path();
+        let _ = std::fs::create_dir_all(p.parent().unwrap());
+        if let Ok(s) = serde_json::to_string_pretty(self) {
+            let tmp = p.with_extension("json.tmp");
+            if std::fs::write(&tmp, s).is_ok() {
+                let _ = std::fs::rename(&tmp, &p);
+            }
+        }
+    }
+}
+
+/// Another window of the app is open (its socket answers).
+pub fn other_window_open() -> bool {
+    let Ok(dir) = std::fs::read_dir(w11ui::instance::dir(crate::APP_ID)) else { return false };
+    dir.flatten().any(|e| {
+        e.path().extension().is_some_and(|x| x == "sock")
+            && std::os::unix::net::UnixStream::connect(e.path()).is_ok()
+    })
+}
+
 pub fn init_language(s: &Settings) {
     let codes: Vec<&str> = w11ui::i18n::LANGUAGES.iter().map(|(c, _)| *c).collect();
     let lang = if codes.contains(&s.language.as_str()) {

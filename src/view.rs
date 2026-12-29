@@ -29,7 +29,7 @@ const STEPS: [f32; 19] = [
 /// Points scrolled by the arrow keys.
 const LINE: f32 = 48.0;
 
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub enum Zoom {
     FitWidth,
     FitPage,
@@ -99,6 +99,8 @@ pub struct View {
     /// Size of the view and scroll offset of the last frame.
     viewport: Rect,
     offset: Vec2,
+    /// Own id of the view: the scroll positions of two tabs are not shared.
+    uid: u64,
     /// Scroll offset asked for by the keys, applied on the next frame.
     pending_offset: Option<Vec2>,
 }
@@ -114,7 +116,8 @@ impl View {
         let form_bar = info.fields.iter().any(Field::editable);
         let mut v = View {
             info,
-            zoom: Zoom::FitWidth,
+            // a document opens with its first page whole in the window
+            zoom: Zoom::FitPage,
             scale: 1.0,
             current: 0,
             modified: false,
@@ -134,6 +137,11 @@ impl View {
             viewport: Rect::NOTHING,
             offset: Vec2::ZERO,
             pending_offset: None,
+            uid: {
+                use std::sync::atomic::{AtomicU64, Ordering};
+                static N: AtomicU64 = AtomicU64::new(1);
+                N.fetch_add(1, Ordering::Relaxed)
+            },
         };
         v.index_fields();
         v
@@ -608,7 +616,7 @@ impl View {
         // no fade at the edges: it would grey the paper
         ui.spacing_mut().scroll.fade.strength = 0.0;
         let mut area = egui::ScrollArea::both()
-            .id_salt("pages")
+            .id_salt(("pages", self.uid))
             .auto_shrink([false, false]);
         if let Some(o) = offset {
             let max = (content - view.size()).max(Vec2::ZERO);
@@ -989,7 +997,7 @@ impl View {
         let mut go = None;
         let current = self.current;
         egui::ScrollArea::vertical()
-            .id_salt("thumbs")
+            .id_salt(("thumbs", self.uid))
             .auto_shrink([false, false])
             .show_viewport(ui, |ui, vp| {
                 let origin = ui.min_rect().min;

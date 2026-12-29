@@ -49,13 +49,16 @@ fn main() -> eframe::Result {
             return Ok(());
         }
     }
+    // `wpdf` alone, and no window open: the documents of the window closed last
+    let session = (files.is_empty() && !new_window && !settings::other_window_open())
+        .then(settings::Session::load);
     let settings = settings::Settings::load();
     settings::init_language(&settings);
     let opts = w11ui::chrome::native_options(&tr!("app.name"), APP_ID, [1100.0, 800.0]);
     eframe::run_native(
         APP_ID,
         opts,
-        Box::new(move |cc| Ok(Box::new(app::App::new(cc, settings, files)))),
+        Box::new(move |cc| Ok(Box::new(app::App::new(cc, settings, files, session)))),
     )
 }
 
