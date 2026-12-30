@@ -1315,7 +1315,7 @@ impl App {
                     .fill(ui.visuals().panel_fill)
                     .inner_margin(egui::Margin::symmetric(0, tk::INSET_SIDEBAR)),
             )
-            .show(ui, |ui| v.thumbnails_ui(ui, doc));
+            .show(ui, |ui| w11ui::chrome::contain(ui, |ui| v.thumbnails_ui(ui, doc)));
     }
 
     // -----------------------------------------------------------------------------------------
