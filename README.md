@@ -25,7 +25,7 @@ Needs `poppler-glib` (≥ 24.12) and `cairo` with their development files (Arch:
 Debian/Ubuntu: `libpoppler-glib-dev libcairo2-dev`).
 
 Command line: `wpdf [FILE.pdf…]`. When a window is already open, the documents open in it as new
-tabs (in the window used last). `wpdf --new-window` opens a new window. `wpdf` without arguments,
+tabs (in the window used last). That window is brought to the front; when it cannot be (on Wayland, started without an activation token, e.g. from a terminal), a new window opens instead. `wpdf --new-window` opens a new window. `wpdf` without arguments,
 when no window is open, opens again the documents of the window closed last, each at its page and
 zoom (`~/.config/wpdf/session.json`); with a window open, it opens a new one.
 

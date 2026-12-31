@@ -914,17 +914,14 @@ impl eframe::App for App {
         w11ui::sysconf::poll(&ctx);
 
         // documents from a later `wpdf FILE…`
-        let mut raise = false;
         if let Some(inst) = &mut self.instance {
             inst.set_focused(ctx.input(|i| i.focused));
-            let asked: Vec<String> = inst.poll().into_iter().flatten().collect();
-            raise = !asked.is_empty();
+            // open one of these again: it comes to this window
+            inst.set_open(self.tabs.iter().filter_map(|t| t.path.as_deref()));
+            let asked: Vec<String> = inst.poll_raise(&ctx, frame).into_iter().flatten().collect();
             for a in asked {
                 self.open_path(&ctx, Path::new(&a));
             }
-        }
-        if raise {
-            ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
         }
         if let Some(fs) = ctx.input(|i| i.viewport().fullscreen) {
             if fs != self.fullscreen && ctx.cumulative_frame_nr() > 2 {
