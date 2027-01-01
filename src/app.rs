@@ -503,8 +503,12 @@ impl App {
                 }
             }
         }
+        let opened = !recent.is_empty();
         for p in recent {
             self.settings.add_recent(&p);
+        }
+        if opened {
+            crate::tile::publish_soon();
         }
         for (id, after) in close {
             match after {
@@ -879,6 +883,8 @@ impl App {
             });
         }
         s.save();
+        // the tile says where the reader stopped
+        crate::tile::publish();
     }
 }
 

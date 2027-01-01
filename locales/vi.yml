@@ -95,3 +95,7 @@ about:
   version: "Phiên bản %{v}"
   desc: Trình đọc PDF theo phong cách Windows 11, điền được biểu mẫu PDF.
   license: GPL-3.0-or-later · hiển thị bằng Poppler
+tile:
+  page_one: 1 trang
+  at_page: "Trang %{page} / %{n}"
+  pages: "%{n} trang"

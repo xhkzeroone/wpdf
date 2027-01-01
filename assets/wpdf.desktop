@@ -14,6 +14,8 @@ StartupWMClass=wpdf
 Categories=Office;Viewer;
 Keywords=pdf;document;form;reader;viewer;biểu mẫu;tài liệu;
 MimeType=application/pdf;application/x-pdf;
+X-W11-Tile=wpdf --tile
+X-W11-Tile-Interval=3600
 Actions=new-window;
 
 [Desktop Action new-window]

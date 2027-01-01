@@ -13,6 +13,7 @@ mod menu;
 #[cfg(debug_assertions)]
 mod script;
 mod settings;
+mod tile;
 mod view;
 
 /// Name of the runtime folder, config folder, app id and window class.
@@ -27,8 +28,11 @@ fn main() -> eframe::Result {
         if a == NEW_WINDOW_ARG {
             new_window = true;
         } else if a == "--help" || a == "-h" {
-            println!("Usage: wpdf [--new-window] [FILE.pdf…]");
+            println!("Usage: wpdf [--new-window] [FILE.pdf…] | --tile");
             return Ok(());
+        } else if a == "--tile" {
+            // the live tile of the wdock Start screen (X-W11-Tile): write it, exit
+            std::process::exit(tile::run());
         } else if a == "--version" {
             println!("wpdf {}", env!("CARGO_PKG_VERSION"));
             return Ok(());

@@ -95,3 +95,7 @@ about:
   version: "Version %{v}"
   desc: A PDF reader in the style of Windows 11, which fills in PDF forms.
   license: GPL-3.0-or-later · rendering by Poppler
+tile:
+  page_one: 1 page
+  at_page: "Page %{page} of %{n}"
+  pages: "%{n} pages"

@@ -12,7 +12,7 @@ data="${XDG_DATA_HOME:-$HOME/.local/share}"
 mkdir -p "$bin" "$data/applications" "$data/icons/hicolor/scalable/apps" "$data/icons/hicolor/16x16/apps"
 install -m 755 target/release/wpdf "$bin/wpdf"
 # absolute Exec path: works even when ~/.local/bin is not in the PATH of Plasma
-sed "s|^Exec=wpdf|Exec=$bin/wpdf|" "$here/assets/wpdf.desktop" > "$data/applications/wpdf.desktop"
+sed -e "s|^Exec=wpdf|Exec=$bin/wpdf|" -e "s|^X-W11-Tile=wpdf|X-W11-Tile=$bin/wpdf|" "$here/assets/wpdf.desktop" > "$data/applications/wpdf.desktop"
 chmod 644 "$data/applications/wpdf.desktop"
 install -m 644 "$here/assets/wpdf.svg" "$data/icons/hicolor/scalable/apps/wpdf.svg"
 # the 16 px drawing of the same icon (flat glyph, for the panel and small lists)

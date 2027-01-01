@@ -29,6 +29,12 @@ tabs (in the window used last). That window is brought to the front; when it can
 when no window is open, opens again the documents of the window closed last, each at its page and
 zoom (`~/.config/wpdf/session.json`); with a window open, it opens a new one.
 
+**Live tile** on the [wdock](https://github.com/xhkzeroone/wdock) Start screen: the first page of
+the last three documents, each then its name, the page the reader stopped at (when the window
+closed last remembers it) or the number of pages, and its folder. Small PNGs of the first page
+are kept in `~/.cache/wpdf/tile/`. `wpdf --tile` writes it; the dock runs it every hour
+(`X-W11-Tile`), a window writes it when a document opens and when it closes.
+
 ## Forms
 
 Text fields (one line, several lines, passwords, a maximum length), check boxes, radio buttons,
