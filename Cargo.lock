@@ -4400,6 +4400,7 @@ dependencies = [
  "image",
  "libc",
  "md5",
+ "memchr",
  "png",
  "raw-window-handle",
  "resvg",
